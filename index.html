@@ -1,316 +1,553 @@
-[12/22/2026 5:48 PM] $: <!DOCTYPE html>
+[12/22/2026 5:58 PM] $: <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
+<head>    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager Pro</title>
+    <title>Task Manager Pro — Smart Edition</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --container-bg: rgba(30, 41, 59, 0.7);
-            --text-color: #f8fafc;
-            --accent-color: #38bdf8;
-            --accent-glow: rgba(56, 189, 248, 0.3);
-            --border-color: rgba(255, 255, 255, 0.1);
+            --bg-color: #0b0f19;
+            --container-bg: rgba(18, 25, 43, 0.75);
+            --border-color: rgba(255, 255, 255, 0.12);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-primary: #6366f1;
+            --accent-secondary: #06b6d4;
+            --danger: #ef4444;
+            --success: #10b981;
         }
 
         body.light-theme {
             --bg-color: #f8fafc;
-            --container-bg: rgba(255, 255, 255, 0.8);
-            --text-color: #0f172a;
-            --accent-color: #0284c7;
+            --container-bg: rgba(255, 255, 255, 0.85);
             --border-color: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #0891b2;
+        }
+
+        /* Anime Theme Overrides */
+        body[data-theme="solo"] { --accent-primary: #3b82f6; --accent-secondary: #8b5cf6; }
+        body[data-theme="goku"] { --accent-primary: #f97316; --accent-secondary: #eab308; }
+        body[data-theme="sakura"] { --accent-primary: #ec4899; --accent-secondary: #f43f5e; }
+        body[data-theme="cyber"] { --accent-primary: #00f0ff; --accent-secondary: #ff0077; }
+        body[data-theme="neon"] { --accent-primary: #adff2f; --accent-secondary: #ff1493; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
+            color: var(--text-main);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
+            padding: 30px 20px;
             transition: background-color 0.3s, color 0.3s;
             background-image: 
-                radial-gradient(at 0% 0%, var(--accent-glow) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.2) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
         }
 
-        /* Anime-inspired floating aura for active elements */
-        @keyframes auraFloat {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-5px) rotate(2deg); }
-        }
-
-        .anime-mascot {
-            font-size: 2rem;
-            animation: auraFloat 3s infinite ease-in-out;
-            cursor: pointer;
-            text-align: center;
+        @keyframes aura {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px var(--accent-primary)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 18px var(--accent-secondary)); }
         }
 
         .container {
             width: 100%;
-            max-width: 600px;
+            max-width: 650px;
             background: var(--container-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 25px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
         }
 
         header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mascot-box {
+            font-size: 2.2rem;
+            animation: aura 3s infinite ease-in-out;
+            cursor: pointer;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-titles p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
         }
 
         .controls {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        button, select, input, textarea {
+        select, input, textarea, button {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 10px;
-            border-radius: 10px;
+            color: var(--text-main);
+            padding: 9px 12px;
+            border-radius: 12px;
             outline: none;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
-        button:hover {
-            background: var(--accent-color);
-            color: #fff;
+        select option {
+            background: #1e293b;
+            color: white;
+        }
+[12/22/2026 5:58 PM] $: button:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
         }
 
-        .task-form, .filter-section, .feedback-section {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 20px;
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            font-weight: 600;
         }
 
-        .task-input-group {
+        .btn-mic { height: 42px; width: 42px; display: flex; align-items: center; justify-content: center; }
+        .btn-mic.active { background: var(--danger); border-color: var(--danger); animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .form-group, .filter-group {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
             gap: 10px;
+            margin-bottom: 12px;
         }
+
+        .form-full { width: 100%; margin-bottom: 12px; }
 
         .task-list {
             list-style: none;
-            padding: 0;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .task-item {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 10px;
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 14px;
+            padding: 14px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
         }
 
-        .task-item.high { border-left: 4px solid #ef4444; }
-        .task-item.medium { border-left: 4px solid #f59e0b; }
-        .task-item.low { border-left: 4px solid #10b981; }
+        .task-item.high { border-left-color: var(--danger); }
+        .task-item.medium { border-left-color: #f59e0b; }
+        .task-item.low { border-left-color: var(--success); }
 
-        .task-photo {
-            max-width: 100px;
-            border-radius: 5px;
-            margin-top: 10px;
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .task-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+
+        .task-image {
+            max-width: 120px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: block;
+        }
+
+        .task-actions { display: flex; gap: 6px; }
+
+        .feedback-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .feedback-list { margin-top: 10px; }
+
+        .feedback-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
         }
 
         footer {
             text-align: center;
             margin-top: 30px;
-            font-size: 0.9em;
-            opacity: 0.7;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .signature {
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
 <body>
-[12/22/2026 5:48 PM] $: <div class="container">
+
+<div class="container">
     <header>
-        <div class="anime-mascot" title="Task Master">⚡</div>
+        <div class="mascot-box" id="avatar" title="Assistant Active">⚡</div>
+        <div class="header-titles">
+            <h1 id="titleText">Task Manager Pro</h1>
+            <p id="subText">Voice-Enabled Productivity Core</p>
+        </div>
         <div class="controls">
-            <select id="languageToggle" onchange="changeLanguage()">
-                <option value="en">English</option>
+            <select id="langSelect" onchange="updateLanguage()">
+[12/22/2026 5:58 PM] $: <option value="en">English</option>
                 <option value="hi">हिन्दी</option>
                 <option value="mr">मराठी</option>
             </select>
-            <button onclick="toggleTheme()">Theme</button>
-            <button onclick="speakPendingTasks()">🔊</button>
+            <select id="themeSelect" onchange="changeTheme()">
+                <option value="solo">⚡ Solo Leveling</option>
+                <option value="goku">🔥 Goku Aura</option>
+                <option value="sakura">🌸 Sakura Glow</option>
+                <option value="cyber">🦾 Cyberpunk</option>
+                <option value="neon">🔮 Neon</option>
+            </select>
+            <button id="themeToggle" onclick="toggleMode()">☀️</button>
         </div>
     </header>
 
-    <h1 id="appTitle">Task Manager Pro</h1>
-
-    <!-- Task Input Form -->
-    <div class="task-form">
-        <input type="text" id="taskInput" placeholder="Add a new task...">
-        <div class="task-input-group">
-            <select id="projectInput">
-                <option value="General">General</option>
+    <!-- Task Creation -->
+    <div>
+        <input type="text" id="taskInput" class="form-full" placeholder="What needs to be done?">
+        <div class="form-group">
+            <select id="projectSelect">
                 <option value="Work">Work</option>
                 <option value="Personal">Personal</option>
+                <option value="Study">Study</option>
             </select>
-            <select id="priorityInput">
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
+            <select id="prioritySelect">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
             </select>
             <input type="datetime-local" id="dueDateInput">
         </div>
-        <input type="file" id="photoInput" accept="image/*">
-        <button onclick="addTask()">Add Task</button>
+        <div class="form-group">
+            <input type="file" id="photoInput" accept="image/*" style="grid-column: span 2;">
+            <button class="btn-primary" onclick="addTask()">Add Task</button>
+        </div>
     </div>
 
-    <!-- Filters -->
-    <div class="filter-section">
+    <!-- Voice Assistant & Readout Control -->
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button id="micBtn" class="btn-mic" onclick="startListening()" title="Speak Command">🎤</button>
+        <button class="btn-primary" style="flex: 1;" onclick="readPendingTasks()">🔊 Read Pending Tasks</button>
+    </div>
+
+    <!-- Filtering -->
+    <div class="filter-group" style="margin-top: 20px;">
         <select id="filterProject" onchange="renderTasks()">
-            <option value="All">All Projects</option>
-            <option value="General">General</option>
+            <option value="ALL">All Projects</option>
             <option value="Work">Work</option>
             <option value="Personal">Personal</option>
+            <option value="Study">Study</option>
         </select>
+        <button onclick="setStatusFilter('all')" id="fltAll">All</button>
+        <button onclick="setStatusFilter('pending')" id="fltPending">Pending</button>
     </div>
 
-    <!-- Task List -->
     <ul class="task-list" id="taskList"></ul>
 
-    <!-- Feedback Section -->
-    <hr style="border-color: var(--border-color); margin: 30px 0;">
+    <!-- Feedback & Support -->
     <div class="feedback-section">
-        <h3 id="feedbackTitle">Feedback & Support</h3>
-        <input type="text" id="fbName" placeholder="Your Name">
-        <input type="email" id="fbEmail" placeholder="Your Email">
-        <select id="fbRating">
-            <option value="5">⭐⭐⭐⭐⭐</option>
-            <option value="4">⭐⭐⭐⭐</option>
-            <option value="3">⭐⭐⭐</option>
-            <option value="2">⭐⭐</option>
-            <option value="1">⭐</option>
-        </select>
-        <textarea id="fbComment" placeholder="Any issues or suggestions?"></textarea>
-        <button onclick="submitFeedback()">Submit Feedback</button>
-        <a id="supportLink" href="mailto:support@taskpro.com" style="color: var(--accent-color); font-size: 0.8em; text-align: center;">Need direct support?</a>
+        <h3 id="fbTitle">Feedback & Support</h3>
+        <input type="text" id="fbName" placeholder="Your Name" class="form-full" style="margin-top: 10px;">
+        <textarea id="fbComment" placeholder="Your suggestions or issues..." class="form-full" rows="2"></textarea>
+        <button class="btn-primary" onclick="submitFeedback()">Send Feedback</button>
+        <div class="feedback-list" id="fbList"></div>
     </div>
 
     <footer>
-        <p>Managed with Task Manager Pro</p>
-        <p>Developer: <strong>Sarthak Gulalkari (Jain)</strong></p>
+        <p>Built with precision & passion.</p>
+        <p>Designed & Maintained by <span class="signature">Sarthak Gulalkari (Jain)</span></p>
     </footer>
 </div>
 
 <script>
     const translations = {
         en: {
-            appTitle: "Task Manager Pro",
-            addTask: "Add Task",
-            feedbackTitle: "Feedback & Support"
+            title: "Task Manager Pro",
+            sub: "Voice-Enabled Productivity Core",
+            placeholder: "What needs to be done?",
+            add: "Add Task",
+            all: "All",
+            pending: "Pending",
+            audioRead: "Read Pending Tasks",
+            fbTitle: "Feedback & Support"
         },
         hi: {
-            appTitle: "टास्क मैनेजर प्रो",
-            addTask: "टास्क जोड़ें",
-            feedbackTitle: "सुझाव और सहायता"
+            title: "टास्क मैनेजर प्रो",
+            sub: "वॉइस-सक्षम प्रोडक्टिविटी कोर",
+            placeholder: "क्या काम करना है?",
+            add: "टास्क जोड़ें",
+            all: "सभी",
+            pending: "पेंडिंग",
+            audioRead: "पेंडिंग काम सुनें",
+[12/22/2026 5:58 PM] $: fbTitle: "सुझाव और सहायता"
         },
         mr: {
-            appTitle: "टास्क मॅनेजर प्रो",
-            addTask: "टास्क जोडा",
-            feedbackTitle: "अभिप्राय आणि मदत"
+            title: "टास्क मॅनेजर प्रो",
+            sub: "व्हॉइस-सक्षम उत्पादकता कोर",
+            placeholder: "काय काम करायचे आहे?",
+            add: "काम जोडा",
+            all: "सर्व",
+            pending: "प्रलंबित",
+            audioRead: "प्रलंबित कामे ऐका",
+            fbTitle: "अभिप्राय आणि मदत"
         }
     };
 
-    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let tasks = JSON.parse(localStorage.getItem('tm_tasks')) || [];
+    let feedback = JSON.parse(localStorage.getItem('tm_fb')) || [];
+    let statusFilter = 'all';
+    let currentLang = 'en';
 
-    function saveAndRender() {
-        localStorage.setItem('tasks', JSON.stringify(tasks));
+    // Core Init
+    function init() {
+        renderTasks();
+        renderFeedback();
+        updateLanguage();
+    }
+
+    function save() {
+        localStorage.setItem('tm_tasks', JSON.stringify(tasks));
+        localStorage.setItem('tm_fb', JSON.stringify(feedback));
         renderTasks();
     }
 
-    function toggleTheme() {
-        document.body.classList.toggle('light-theme');
+    function updateLanguage() {
+        currentLang = document.getElementById('langSelect').value;
+        const t = translations[currentLang] || translations.en;
+        document.getElementById('titleText').innerText = t.title;
+        document.getElementById('subText').innerText = t.sub;
+        document.getElementById('taskInput').placeholder = t.placeholder;
+        document.getElementById('fltAll').innerText = t.all;
+        document.getElementById('fltPending').innerText = t.pending;
+        document.getElementById('fbTitle').innerText = t.fbTitle;
     }
 
-    function changeLanguage() {
-        const lang = document.getElementById('languageToggle').value;
-        document.getElementById('appTitle').innerText = translations[lang].appTitle;
+    function changeTheme() {
+        const theme = document.getElementById('themeSelect').value;
+        document.body.setAttribute('data-theme', theme);
+        const mascots = { solo: "⚡", goku: "🔥", sakura: "🌸", cyber: "🦾", neon: "🔮" };
+        document.getElementById('avatar').innerText = mascots[theme] || "⚡";
     }
-[12/22/2026 5:48 PM] $: function addTask() {
-        const text = document.getElementById('taskInput').value;
-        const project = document.getElementById('projectInput').value;
-        const priority = document.getElementById('priorityInput').value;
+
+    function toggleMode() {
+        document.body.classList.toggle('light-theme');
+        document.getElementById('themeToggle').innerText = document.body.classList.contains('light-theme') ? "🌙" : "☀️";
+    }
+
+    function setStatusFilter(st) {
+        statusFilter = st;
+        renderTasks();
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const text = input.value.trim();
+        if(!text) return;
+
+        const project = document.getElementById('projectSelect').value;
+        const priority = document.getElementById('prioritySelect').value;
         const dueDate = document.getElementById('dueDateInput').value;
         const photoFile = document.getElementById('photoInput').files[0];
 
-        if (!text.trim()) return alert("Please enter a task.");
+        const processTask = (imgData) => {
+            tasks.push({
+                id: Date.now(),
+                text, project, priority, dueDate,
+                photo: imgData,
+                completed: false
+            });
+            save();
+            input.value = '';
+            document.getElementById('photoInput').value = '';
+            speak("Task added: " + text);
+        };
 
-        let reader = new FileReader();
-        if (photoFile) {
-            reader.onload = function(e) {
-                tasks.push({ id: Date.now(), text, project, priority, dueDate, photo: e.target.result, completed: false });
-                saveAndRender();
-            };
+        if(photoFile) {
+            const reader = new FileReader();
+            reader.onload = (e) => processTask(e.target.result);
             reader.readAsDataURL(photoFile);
         } else {
-            tasks.push({ id: Date.now(), text, project, priority, dueDate, photo: null, completed: false });
-            saveAndRender();
+            processTask(null);
         }
+    }
 
-        document.getElementById('taskInput').value = '';
+    function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+        save();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        save();
     }
 
     function renderTasks() {
         const list = document.getElementById('taskList');
-        const filter = document.getElementById('filterProject').value;
         list.innerHTML = '';
+        const projFilter = document.getElementById('filterProject').value;
 
-        tasks.filter(t => filter === 'All' || t.project === filter).forEach(task => {
-            const li = document.createElement('li');
-            li.className = task-item ${task.priority.toLowerCase()};
+        tasks.filter(t => (projFilter === 'ALL' || t.project === projFilter) && 
+                          (statusFilter === 'all' || (statusFilter === 'pending' && !t.completed))).forEach(t => {
+[12/22/2026 5:58 PM] $: const li = document.createElement('li');
+            li.className = task-item ${t.priority} ${t.completed ? 'completed' : ''};
             li.innerHTML = 
                 <div>
-                    <strong>${task.text}</strong><br>
-                    <small>${task.project} | ${task.priority} | ${task.dueDate || 'No date'}</small>
-                    ${task.photo ? <br><img src="${task.photo}" class="task-photo"> : ''}
+                    <strong class="task-text">${t.text}</strong>
+                    <div class="task-meta">
+                        <span class="tag">📁 ${t.project}</span>
+                        <span class="tag">⚡ ${t.priority.toUpperCase()}</span>
+                        ${t.dueDate ? <span class="tag">⏰ ${t.dueDate.replace('T', ' ')}</span> : ''}
+                    </div>
+                    ${t.photo ? <img src="${t.photo}" class="task-image"> : ''}
                 </div>
-                <button onclick="deleteTask(${task.id})">Done</button>
+                <div class="task-actions">
+                    <button onclick="toggleTask(${t.id})">✅</button>
+                    <button onclick="deleteTask(${t.id})" style="border-color: var(--danger);">🗑️</button>
+                </div>
             ;
             list.appendChild(li);
         });
     }
 
-    function deleteTask(id) {
-        tasks = tasks.filter(t => t.id !== id);
-        saveAndRender();
+    // Voice Synthesis
+    function speak(text) {
+        if(!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = currentLang === 'hi' ? 'hi-IN' : currentLang === 'mr' ? 'mr-IN' : 'en-US';
+        window.speechSynthesis.speak(utterance);
     }
 
-    function speakPendingTasks() {
-        const pending = tasks.filter(t => !t.completed).map(t => t.text);
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(pending.length > 0 ? "Your pending tasks are: " + pending.join(', ') : "No pending tasks!");
-            window.speechSynthesis.speak(utterance);
+    function readPendingTasks() {
+        const pending = tasks.filter(t => !t.completed);
+        if(pending.length === 0) {
+            speak("No pending tasks. You are all caught up!");
+            return;
+        }
+        speak("Your pending tasks are: " + pending.map(t => t.text).join(', '));
+    }
+
+    // Voice Recognition
+    function startListening() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(!SpeechRecognition) {
+            alert("Voice recognition is not supported in this browser.");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = currentLang === 'hi' ? 'hi-IN' : currentLang === 'mr' ? 'mr-IN' : 'en-US';
+        const micBtn = document.getElementById('micBtn');
+
+        recognition.onstart = () => micBtn.classList.add('active');
+        recognition.onend = () => micBtn.classList.remove('active');
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript.toLowerCase();
+            processVoiceCommand(transcript);
+        };
+
+        recognition.start();
+    }
+
+    function processVoiceCommand(cmd) {
+        if(cmd.includes('add task')) {
+            const taskName = cmd.replace('add task', '').trim();
+            if(taskName) {
+                document.getElementById('taskInput').value = taskName;
+                addTask();
+            }
+        } else if(cmd.includes('read') || cmd.includes('pending')) {
+            readPendingTasks();
+        } else {
+            speak("Got it. Try saying 'Add task' followed by your task name.");
         }
     }
 
+    // Feedback
     function submitFeedback() {
-        const name = document.getElementById('fbName').value;
-        const comment = document.getElementById('fbComment').value;
-        if (!comment.trim()) return alert("Please provide feedback.");
-        alert(Thank you, ${name}! Your feedback has been recorded.);
+        const name = document.getElementById('fbName').value.trim();
+        const comment = document.getElementById('fbComment').value.trim();
+        if(!name || !comment) return;
+        feedback.push({name, comment});
+        save();
         document.getElementById('fbName').value = '';
         document.getElementById('fbComment').value = '';
+        renderFeedback();
     }
 
-    renderTasks();
+    function renderFeedback() {
+        const container = document.getElementById('fbList');
+        container.innerHTML = '';
+        feedback.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'feedback-card';
+            div.innerHTML = <strong>${f.name}</strong>: ${f.comment};
+            container.appendChild(div);
+        });
+    }
+
+    init();
 </script>
 
 </body>
