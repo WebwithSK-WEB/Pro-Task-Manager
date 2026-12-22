@@ -1,732 +1,317 @@
-<!DOCTYPE html>
-<html lang="hi">
+[12/22/2026 5:48 PM] $: <!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Task Manager Pro — Anime Edition</title>
-  <style>
-    :root {
-      --bg-color: #090d16;
-      --container-bg: rgba(18, 26, 46, 0.78);
-      --card-bg: rgba(255, 255, 255, 0.05);
-      --text-color: #f8fafc;
-      --muted-text: #94a3b8;
-      --accent-color: #38bdf8;
-      --accent-secondary: #a855f7;
-      --accent-glow: rgba(56, 189, 248, 0.28);
-      --border-color: rgba(255, 255, 255, 0.14);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: rgba(30, 41, 59, 0.7);
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
 
-    body.light-theme {
-      --bg-color: #f1f5f9;
-      --container-bg: rgba(255, 255, 255, 0.85);
-      --card-bg: rgba(15, 23, 42, 0.04);
-      --text-color: #0f172a;
-      --muted-text: #475569;
-      --border-color: rgba(15, 23, 42, 0.14);
-    }
+        body.light-theme {
+            --bg-color: #f8fafc;
+            --container-bg: rgba(255, 255, 255, 0.8);
+            --text-color: #0f172a;
+            --accent-color: #0284c7;
+            --border-color: rgba(0, 0, 0, 0.1);
+        }
 
-    body[data-anime-theme="goku"] {
-      --accent-color: #f97316;
-      --accent-secondary: #facc15;
-      --accent-glow: rgba(249, 115, 22, 0.35);
-    }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+            background-image: 
+                radial-gradient(at 0% 0%, var(--accent-glow) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.2) 0px, transparent 50%);
+        }
 
-    body[data-anime-theme="solo"] {
-      --accent-color: #3b82f6;
-      --accent-secondary: #8b5cf6;
-      --accent-glow: rgba(59, 130, 246, 0.35);
-    }
+        /* Anime-inspired floating aura for active elements */
+        @keyframes auraFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
 
-    body[data-anime-theme="sakura"] {
-      --accent-color: #ec4899;
-      --accent-secondary: #f43f5e;
-      --accent-glow: rgba(236, 72, 153, 0.32);
-    }
+        .anime-mascot {
+            font-size: 2rem;
+            animation: auraFloat 3s infinite ease-in-out;
+            cursor: pointer;
+            text-align: center;
+        }
 
-    * {
-      box-sizing: border-box;
-    }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--container-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
 
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      background-image:
-        radial-gradient(circle at 10% 10%, var(--accent-glow), transparent 45%),
-        radial-gradient(circle at 90% 90%, rgba(168, 85, 247, 0.22), transparent 45%);
-    }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
 
-    @keyframes floatAura {
-      0%, 100% {
-        transform: translateY(0px) scale(1);
-        filter: drop-shadow(0 0 8px var(--accent-color));
-      }
-      50% {
-        transform: translateY(-6px) scale(1.05);
-        filter: drop-shadow(0 0 16px var(--accent-secondary));
-      }
-    }
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
 
-    .container {
-      width: 100%;
-      max-width: 720px;
-      background: var(--container-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-color);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
-    }
+        button, select, input, textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+        }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 20px;
-    }
+        button:hover {
+            background: var(--accent-color);
+            color: #fff;
+        }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+        .task-form, .filter-section, .feedback-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
 
-    .mascot {
-      font-size: 2.1rem;
-      animation: floatAura 2.8s infinite ease-in-out;
-      user-select: none;
-    }
+        .task-input-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+        }
 
-    .subtitle {
-      font-size: 0.85rem;
-      color: var(--muted-text);
-    }
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+        .task-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    input, select, textarea, button {
-      font-family: inherit;
-      background: var(--card-bg);
-      color: var(--text-color);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px 12px;
-      outline: none;
-      transition: 0.2s ease;
-    }
+        .task-item.high { border-left: 4px solid #ef4444; }
+        .task-item.medium { border-left: 4px solid #f59e0b; }
+        .task-item.low { border-left: 4px solid #10b981; }
 
-    select option {
-      background: #0f172a;
-      color: #f8fafc;
-    }
+        .task-photo {
+            max-width: 100px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
 
-    body.light-theme select option {
-      background: #ffffff;
-      color: #0f172a;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:hover, button.primary {
-      background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
-      color: #ffffff;
-      border-color: transparent;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .grid-2, .grid-3 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .section-title {
-      margin: 0 0 12px 0;
-      font-size: 1.05rem;
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .filter-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .filter-tabs button.active {
-      background: var(--accent-color);
-      color: #fff;
-      border-color: transparent;
-    }
-
-    .task-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .task-item {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-left: 5px solid var(--accent-color);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .task-item.high { border-left-color: #ef4444; }
-    .task-item.medium { border-left-color: #f59e0b; }
-    .task-item.low { border-left-color: #10b981; }
-
-    .task-item.completed .task-title {
-      text-decoration: line-through;
-      opacity: 0.6;
-    }
-
-    .task-meta {
-      font-size: 0.82rem;
-      color: var(--muted-text);
-      margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 0.75rem;
-    }
-
-    .task-img {
-      margin-top: 8px;
-      max-width: 150px;
-      max-height: 110px;
-      border-radius: 8px;
-      display: block;
-      object-fit: cover;
-    }
-
-    .task-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .review-card {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-color);
-      font-size: 0.88rem;
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-color);
-      color: var(--muted-text);
-      font-size: 0.9rem;
-    }
-
-    .signature {
-      font-family: 'Brush Script MT', 'Segoe Script', cursive;
-      font-size: 1.45rem;
-      color: var(--text-color);
-      display: inline-block;
-      margin-top: 4px;
-    }
-  </style>
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+    </style>
 </head>
-<body data-anime-theme="solo">
-  <div class="container">
+<body>
+[12/22/2026 5:48 PM] $: <div class="container">
     <header>
-      <div class="brand">
-        <div class="mascot" id="mascotIcon" title="Anime Assistant">⚡</div>
-        <div>
-          <h1 id="appTitle" style="margin: 0; font-size: 1.4rem;">Task Manager Pro</h1>
-          <div class="subtitle" id="appSubtitle">Anime Aura • Smart Reminders • Multi-Language</div>
+        <div class="anime-mascot" title="Task Master">⚡</div>
+        <div class="controls">
+            <select id="languageToggle" onchange="changeLanguage()">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="mr">मराठी</option>
+            </select>
+            <button onclick="toggleTheme()">Theme</button>
+            <button onclick="speakPendingTasks()">🔊</button>
         </div>
-      </div>
-
-      <div class="controls">
-        <select id="langSelect" aria-label="Language">
-          <option value="hi">हिंदी</option>
-          <option value="en">English</option>
-          <option value="mr">मराठी</option>
-        </select>
-
-        <select id="animeThemeSelect" aria-label="Anime Theme">
-          <option value="solo">Solo Leveling</option>
-          <option value="goku">Goku Aura</option>
-          <option value="sakura">Sakura Glow</option>
-        </select>
-
-        <button id="modeToggleBtn" type="button">☀️ Light</button>
-        <button id="voiceBtn" type="button">🔊 Voice Alert</button>
-      </div>
     </header>
 
-    <!-- 1. Add Task Section -->
-    <section class="section-box">
-      <h2 class="section-title" id="addTaskHeading">नया काम जोड़ें</h2>
-      <form id="taskForm">
-        <div class="grid-2">
-          <input type="text" id="taskInput" placeholder="काम का नाम लिखें..." required />
-          <select id="projectSelect">
+    <h1 id="appTitle">Task Manager Pro</h1>
+
+    <!-- Task Input Form -->
+    <div class="task-form">
+        <input type="text" id="taskInput" placeholder="Add a new task...">
+        <div class="task-input-group">
+            <select id="projectInput">
+                <option value="General">General</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+            </select>
+            <select id="priorityInput">
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+            <input type="datetime-local" id="dueDateInput">
+        </div>
+        <input type="file" id="photoInput" accept="image/*">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <select id="filterProject" onchange="renderTasks()">
+            <option value="All">All Projects</option>
+            <option value="General">General</option>
             <option value="Work">Work</option>
             <option value="Personal">Personal</option>
-            <option value="Anime & Study">Anime & Study</option>
-          </select>
-        </div>
-
-        <div class="grid-3">
-          <select id="prioritySelect">
-            <option value="high">High</option>
-            <option value="medium" selected>Medium</option>
-            <option value="low">Low</option>
-          </select>
-          <input type="datetime-local" id="dueDateInput" />
-          <input type="file" id="photoInput" accept="image/*" />
-        </div>
-
-        <button type="submit" class="primary" id="addBtn" style="width: 100%;">+ Add Task</button>
-      </form>
-    </section>
-
-    <!-- 2. Filter & Task List -->
-    <section class="section-box">
-      <div class="filter-bar">
-        <div class="filter-tabs">
-          <button type="button" class="filter-btn active" data-filter="all" id="filterAll">All</button>
-          <button type="button" class="filter-btn" data-filter="pending" id="filterPending">Pending</button>
-          <button type="button" class="filter-btn" data-filter="completed" id="filterCompleted">Completed</button>
-        </div>
-
-        <select id="projectFilter">
-          <option value="ALL">All Projects</option>
-          <option value="Work">Work</option>
-          <option value="Personal">Personal</option>
-          <option value="Anime & Study">Anime & Study</option>
         </select>
-      </div>
+    </div>
 
-      <ul class="task-list" id="taskList"></ul>
-    </section>
+    <!-- Task List -->
+    <ul class="task-list" id="taskList"></ul>
 
-    <!-- 3. Reviews & Customer Support -->
-    <section class="section-box">
-      <h2 class="section-title" id="feedbackHeading">रिव्यू और सपोर्ट (Reviews & Support)</h2>
-      <form id="feedbackForm">
-        <div class="grid-3">
-          <input type="text" id="reviewerName" placeholder="आपका नाम" required />
-          <input type="email" id="reviewerEmail" placeholder="ईमेल (Support/Reply)" required />
-          <select id="ratingSelect">
-            <option value="⭐⭐⭐⭐⭐ (5/5)">⭐⭐⭐⭐⭐ (5/5)</option>
-            <option value="⭐⭐⭐⭐ (4/5)">⭐⭐⭐⭐ (4/5)</option>
-            <option value="⭐⭐⭐ (3/5)">⭐⭐⭐ (3/5)</option>
-            <option value="⭐⭐ (2/5)">⭐⭐ (2/5)</option>
-            <option value="⭐ (1/5)">⭐ (1/5)</option>
-          </select>
-        </div>
-        <textarea id="commentInput" rows="2" placeholder="अपना रिव्यू या कोई समस्या / सपोर्ट रिक्वेस्ट लिखें..." required style="width: 100%; margin-bottom: 10px;"></textarea>
-        <button type="submit" class="primary" id="submitReviewBtn">Submit Review / Support</button>
-      </form>
-      <div id="reviewsContainer"></div>
-    </section>
+    <!-- Feedback Section -->
+    <hr style="border-color: var(--border-color); margin: 30px 0;">
+    <div class="feedback-section">
+        <h3 id="feedbackTitle">Feedback & Support</h3>
+        <input type="text" id="fbName" placeholder="Your Name">
+        <input type="email" id="fbEmail" placeholder="Your Email">
+        <select id="fbRating">
+            <option value="5">⭐⭐⭐⭐⭐</option>
+            <option value="4">⭐⭐⭐⭐</option>
+            <option value="3">⭐⭐⭐</option>
+            <option value="2">⭐⭐</option>
+            <option value="1">⭐</option>
+        </select>
+        <textarea id="fbComment" placeholder="Any issues or suggestions?"></textarea>
+        <button onclick="submitFeedback()">Submit Feedback</button>
+        <a id="supportLink" href="mailto:support@taskpro.com" style="color: var(--accent-color); font-size: 0.8em; text-align: center;">Need direct support?</a>
+    </div>
 
     <footer>
-      <div>Created & Designed by</div>
-      <div class="signature">सार्थक गुलालकरी (जैन)</div>
+        <p>Managed with Task Manager Pro</p>
+        <p>Developer: <strong>Sarthak Gulalkari (Jain)</strong></p>
     </footer>
-  </div>
+</div>
 
-  <script>
+<script>
     const translations = {
-      hi: {
-        title: "Task Manager Pro",
-        subtitle: "एनीमे थीम • वॉइस रिमाइंडर • हिंदी / English / मराठी",
-        addTaskHeading: "नया काम जोड़ें",
-        taskPlaceholder: "काम का नाम लिखें...",
-        addBtn: "+ काम जोड़ें",
-        all: "सभी",
-        pending: "पेंडिंग",
-        completed: "पूरे हुए",
-        feedbackHeading: "रिव्यू और कस्टमर सपोर्ट",
-        namePlaceholder: "आपका नाम",
-        emailPlaceholder: "आपका ईमेल",
-        commentPlaceholder: "रिव्यू या समस्या यहाँ लिखें...",
-        submitReview: "रिव्यू / सपोर्ट भेजें",
-        voiceBtn: "🔊 पेंडिंग काम सुनाएँ",
-        noPending: "बढ़िया! कोई पेंडिंग काम नहीं बचा है।",
-        pendingPrefix: "आपके पेंडिंग काम हैं: "
-      },
-      en: {
-        title: "Task Manager Pro",
-        subtitle: "Anime Theme • Voice Reminder • Hindi / English / Marathi",
-        addTaskHeading: "Add New Task",
-        taskPlaceholder: "Enter task title...",
-        addBtn: "+ Add Task",
-        all: "All",
-        pending: "Pending",
-        completed: "Completed",
-        feedbackHeading: "Reviews & Customer Support",
-        namePlaceholder: "Your Name",
-        emailPlaceholder: "Your Email",
-        commentPlaceholder: "Write a review or report an issue...",
-        submitReview: "Submit Review / Support",
-        voiceBtn: "🔊 Read Pending",
-        noPending: "Awesome! You have no pending tasks.",
-        pendingPrefix: "Your pending tasks are: "
-      },
-      mr: {
-        title: "Task Manager Pro",
-        subtitle: "ॲनिमे थीम • व्हॉइस रिमाइंडर • हिंदी / English / मराठी",
-        addTaskHeading: "नवीन काम जोडा",
-        taskPlaceholder: "कामाचे नाव लिहा...",
-        addBtn: "+ काम जोडा",
-        all: "सर्व",
-        pending: "प्रलंबित",
-        completed: "पूर्ण",
-        feedbackHeading: "रिव्ह्यू आणि कस्टमर सपोर्ट",
-        namePlaceholder: "तुमचे नाव",
-        emailPlaceholder: "तुमचा ईमेल",
-        commentPlaceholder: "रिव्ह्यू किंवा अडचण येथे लिहा...",
-        submitReview: "रिव्ह्यू / सपोर्ट पाठवा",
-        voiceBtn: "🔊 प्रलंबित कामे ऐका",
-        noPending: "छान! कोणतेही प्रलंबित काम शिल्लक नाही.",
-        pendingPrefix: "तुमची प्रलंबित कामे आहेत: "
-      }
+        en: {
+            appTitle: "Task Manager Pro",
+            addTask: "Add Task",
+            feedbackTitle: "Feedback & Support"
+        },
+        hi: {
+            appTitle: "टास्क मैनेजर प्रो",
+            addTask: "टास्क जोड़ें",
+            feedbackTitle: "सुझाव और सहायता"
+        },
+        mr: {
+            appTitle: "टास्क मॅनेजर प्रो",
+            addTask: "टास्क जोडा",
+            feedbackTitle: "अभिप्राय आणि मदत"
+        }
     };
 
-    const mascotMap = {
-      solo: "⚡",
-      goku: "🔥",
-      sakura: "🌸"
-    };
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
 
-    let tasks = JSON.parse(localStorage.getItem("tmp_tasks_v1") || "[]");
-    let reviews = JSON.parse(localStorage.getItem("tmp_reviews_v1") || "[]");
-    let currentFilter = "all";
-    let currentLang = "hi";
-    const notifiedTaskIds = new Set();
-
-    const taskForm = document.getElementById("taskForm");
-    const taskInput = document.getElementById("taskInput");
-    const projectSelect = document.getElementById("projectSelect");
-    const prioritySelect = document.getElementById("prioritySelect");
-    const dueDateInput = document.getElementById("dueDateInput");
-    const photoInput = document.getElementById("photoInput");
-    const taskList = document.getElementById("taskList");
-    const projectFilter = document.getElementById("projectFilter");
-    const langSelect = document.getElementById("langSelect");
-    const animeThemeSelect = document.getElementById("animeThemeSelect");
-    const modeToggleBtn = document.getElementById("modeToggleBtn");
-    const voiceBtn = document.getElementById("voiceBtn");
-    const mascotIcon = document.getElementById("mascotIcon");
-    const feedbackForm = document.getElementById("feedbackForm");
-    const reviewsContainer = document.getElementById("reviewsContainer");
-
-    function saveState() {
-      localStorage.setItem("tmp_tasks_v1", JSON.stringify(tasks));
-      localStorage.setItem("tmp_reviews_v1", JSON.stringify(reviews));
+    function saveAndRender() {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        renderTasks();
     }
 
-    function applyLanguage(lang) {
-      currentLang = lang;
-      const t = translations[lang] || translations.hi;
-      document.getElementById("appTitle").textContent = t.title;
-      document.getElementById("appSubtitle").textContent = t.subtitle;
-      document.getElementById("addTaskHeading").textContent = t.addTaskHeading;
-      taskInput.placeholder = t.taskPlaceholder;
-      document.getElementById("addBtn").textContent = t.addBtn;
-      document.getElementById("filterAll").textContent = t.all;
-      document.getElementById("filterPending").textContent = t.pending;
-      document.getElementById("filterCompleted").textContent = t.completed;
-      document.getElementById("feedbackHeading").textContent = t.feedbackHeading;
-      document.getElementById("reviewerName").placeholder = t.namePlaceholder;
-      document.getElementById("reviewerEmail").placeholder = t.emailPlaceholder;
-      document.getElementById("commentInput").placeholder = t.commentPlaceholder;
-      document.getElementById("submitReviewBtn").textContent = t.submitReview;
-      voiceBtn.textContent = t.voiceBtn;
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
     }
 
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = currentLang === "en" ? "en-US" : currentLang === "mr" ? "mr-IN" : "hi-IN";
-      window.speechSynthesis.speak(utterance);
+    function changeLanguage() {
+        const lang = document.getElementById('languageToggle').value;
+        document.getElementById('appTitle').innerText = translations[lang].appTitle;
     }
+[12/22/2026 5:48 PM] $: function addTask() {
+        const text = document.getElementById('taskInput').value;
+        const project = document.getElementById('projectInput').value;
+        const priority = document.getElementById('priorityInput').value;
+        const dueDate = document.getElementById('dueDateInput').value;
+        const photoFile = document.getElementById('photoInput').files[0];
 
-    function speakPendingTasks() {
-      const t = translations[currentLang] || translations.hi;
-      const pending = tasks.filter(item => !item.completed);
-      if (pending.length === 0) {
-        speakText(t.noPending);
-        return;
-      }
-      const names = pending.map(item => item.title).join(", ");
-      speakText(t.pendingPrefix + names);
+        if (!text.trim()) return alert("Please enter a task.");
+
+        let reader = new FileReader();
+        if (photoFile) {
+            reader.onload = function(e) {
+                tasks.push({ id: Date.now(), text, project, priority, dueDate, photo: e.target.result, completed: false });
+                saveAndRender();
+            };
+            reader.readAsDataURL(photoFile);
+        } else {
+            tasks.push({ id: Date.now(), text, project, priority, dueDate, photo: null, completed: false });
+            saveAndRender();
+        }
+
+        document.getElementById('taskInput').value = '';
     }
 
     function renderTasks() {
-      const selectedProj = projectFilter.value;
-      const filtered = tasks.filter(item => {
-        const matchesStatus =
-          currentFilter === "all" ||
-          (currentFilter === "pending" && !item.completed) ||
-          (currentFilter === "completed" && item.completed);
-        const matchesProject = selectedProj === "ALL" || item.project === selectedProj;
-        return matchesStatus && matchesProject;
-      });
+        const list = document.getElementById('taskList');
+        const filter = document.getElementById('filterProject').value;
+        list.innerHTML = '';
 
-      taskList.innerHTML = "";
-      filtered.forEach(item => {
-        const li = document.createElement("li");
-        li.className = `task-item ${item.priority} ${item.completed ? "completed" : ""}`;
-
-        const leftDiv = document.createElement("div");
-        const titleEl = document.createElement("div");
-        titleEl.className = "task-title";
-        titleEl.style.fontWeight = "600";
-        titleEl.textContent = item.title;
-        leftDiv.appendChild(titleEl);
-
-        const metaDiv = document.createElement("div");
-        metaDiv.className = "task-meta";
-
-        const projBadge = document.createElement("span");
-        projBadge.className = "badge";
-        projBadge.textContent = `📁 ${item.project}`;
-        metaDiv.appendChild(projBadge);
-
-        const prioBadge = document.createElement("span");
-        prioBadge.className = "badge";
-        prioBadge.textContent = `⚡ ${item.priority.toUpperCase()}`;
-        metaDiv.appendChild(prioBadge);
-
-        if (item.dueDate) {
-          const dueBadge = document.createElement("span");
-          dueBadge.className = "badge";
-          dueBadge.textContent = `⏰ ${new Date(item.dueDate).toLocaleString()}`;
-          metaDiv.appendChild(dueBadge);
-        }
-
-        leftDiv.appendChild(metaDiv);
-
-        if (item.photo) {
-          const img = document.createElement("img");
-          img.src = item.photo;
-          img.alt = item.title;
-          img.className = "task-img";
-          leftDiv.appendChild(img);
-        }
-
-        const actionsDiv = document.createElement("div");
-        actionsDiv.className = "task-actions";
-
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.textContent = item.completed ? "↩️" : "✅";
-        toggleBtn.title = "Toggle Complete";
-        toggleBtn.addEventListener("click", () => {
-          item.completed = !item.completed;
-          saveState();
-          renderTasks();
+        tasks.filter(t => filter === 'All' || t.project === filter).forEach(task => {
+            const li = document.createElement('li');
+            li.className = task-item ${task.priority.toLowerCase()};
+            li.innerHTML = 
+                <div>
+                    <strong>${task.text}</strong><br>
+                    <small>${task.project} | ${task.priority} | ${task.dueDate || 'No date'}</small>
+                    ${task.photo ? <br><img src="${task.photo}" class="task-photo"> : ''}
+                </div>
+                <button onclick="deleteTask(${task.id})">Done</button>
+            ;
+            list.appendChild(li);
         });
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "🗑️";
-        delBtn.title = "Delete Task";
-        delBtn.addEventListener("click", () => {
-          tasks = tasks.filter(t => t.id !== item.id);
-          saveState();
-          renderTasks();
-        });
-
-        actionsDiv.appendChild(toggleBtn);
-        actionsDiv.appendChild(delBtn);
-
-        li.appendChild(leftDiv);
-        li.appendChild(actionsDiv);
-        taskList.appendChild(li);
-      });
     }
 
-    function renderReviews() {
-      reviewsContainer.innerHTML = "";
-      reviews.forEach(rev => {
-        const card = document.createElement("div");
-        card.className = "review-card";
-
-        const top = document.createElement("div");
-        top.style.fontWeight = "600";
-        top.textContent = `${rev.name} (${rev.email}) — ${rev.rating}`;
-
-        const msg = document.createElement("div");
-        msg.style.marginTop = "4px";
-        msg.textContent = rev.comment;
-
-        card.appendChild(top);
-        card.appendChild(msg);
-        reviewsContainer.appendChild(card);
-      });
+    function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveAndRender();
     }
 
-    taskForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const title = taskInput.value.trim();
-      if (!title) return;
-
-      const createTask = (photoDataUrl) => {
-        tasks.unshift({
-          id: Date.now(),
-          title,
-          project: projectSelect.value,
-          priority: prioritySelect.value,
-          dueDate: dueDateInput.value,
-          photo: photoDataUrl || "",
-          completed: false
-        });
-        saveState();
-        renderTasks();
-        taskForm.reset();
-      };
-
-      const file = photoInput.files && photoInput.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => createTask(reader.result);
-        reader.readAsDataURL(file);
-      } else {
-        createTask("");
-      }
-    });
-
-    feedbackForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const name = document.getElementById("reviewerName").value.trim();
-      const email = document.getElementById("reviewerEmail").value.trim();
-      const rating = document.getElementById("ratingSelect").value;
-      const comment = document.getElementById("commentInput").value.trim();
-      if (!name || !email || !comment) return;
-
-      reviews.unshift({ name, email, rating, comment });
-      saveState();
-      renderReviews();
-      feedbackForm.reset();
-      alert("Thank you! Your review / support message has been saved.");
-    });
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        renderTasks();
-      });
-    });
-
-    projectFilter.addEventListener("change", renderTasks);
-
-    langSelect.addEventListener("change", e => applyLanguage(e.target.value));
-
-    animeThemeSelect.addEventListener("change", e => {
-      const theme = e.target.value;
-      document.body.setAttribute("data-anime-theme", theme);
-      mascotIcon.textContent = mascotMap[theme] || "⚡";
-    });
-
-    modeToggleBtn.addEventListener("click", () => {
-      document.body.classList.toggle("light-theme");
-      const isLight = document.body.classList.contains("light-theme");
-      modeToggleBtn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
-    });
-
-    voiceBtn.addEventListener("click", speakPendingTasks);
-
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
-    }
-
-    setInterval(() => {
-      const now = Date.now();
-      tasks.forEach(item => {
-        if (!item.completed && item.dueDate && !notifiedTaskIds.has(item.id)) {
-          const dueTime = new Date(item.dueDate).getTime();
-          if (now >= dueTime) {
-            notifiedTaskIds.add(item.id);
-            speakText(item.title);
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("Task Reminder", { body: item.title });
-            } else {
-              alert(`Reminder: ${item.title}`);
-            }
-          }
+    function speakPendingTasks() {
+        const pending = tasks.filter(t => !t.completed).map(t => t.text);
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(pending.length > 0 ? "Your pending tasks are: " + pending.join(', ') : "No pending tasks!");
+            window.speechSynthesis.speak(utterance);
         }
-      });
-    }, 15000);
+    }
 
-    applyLanguage("hi");
+    function submitFeedback() {
+        const name = document.getElementById('fbName').value;
+        const comment = document.getElementById('fbComment').value;
+        if (!comment.trim()) return alert("Please provide feedback.");
+        alert(Thank you, ${name}! Your feedback has been recorded.);
+        document.getElementById('fbName').value = '';
+        document.getElementById('fbComment').value = '';
+    }
+
     renderTasks();
-    renderReviews();
-  </script>
+</script>
+
 </body>
 </html>
